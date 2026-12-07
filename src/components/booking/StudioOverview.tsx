@@ -160,7 +160,9 @@ export default function StudioOverview({
 
   const studioImages = useMemo(() => {
     const raw = shop?.shopImages || [];
-    return raw.filter((img): img is string => typeof img === "string" && img.trim().length > 0);
+    return raw.filter(
+      (img): img is string => typeof img === "string" && img.trim().length > 0,
+    );
   }, [shop?.shopImages]);
 
   // Reset active slide when images array changes
@@ -191,7 +193,7 @@ export default function StudioOverview({
   return (
     <div className="bg-[#F4F4F5] text-[#18181B] antialiased min-h-screen flex flex-col font-body">
       {/* Main Content Container */}
-      <main className="w-full flex-grow py-6 sm:py-8 mt-[3rem]">
+      <main className="w-full flex-grow pt-6 sm:pt-8 mt-[3rem]">
         {error && (
           <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center justify-between">
             <span>{error}</span>
@@ -210,21 +212,21 @@ export default function StudioOverview({
           <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-stretch">
             {/* Studio Hero Visual Card */}
             <div className="w-full lg:w-7/12 relative overflow-hidden rounded-xl bg-surface-container min-h-[320px] sm:min-h-[420px] border border-border flex items-center justify-center">
-              {studioImages.length > 0 ? (
-                studioImages.map((imgUrl, index) => (
-                  <img
-                    key={`${imgUrl}-${index}`}
-                    alt={`${shop?.shopName || "Studio"} interior ${index + 1}`}
-                    className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${
-                      activeSlide === index
-                        ? "opacity-100 z-[1]"
-                        : "opacity-0 z-0 pointer-events-none"
-                    }`}
-                    src={imgUrl}
-                    loading={index === 0 ? "eager" : "lazy"}
-                  />
-                ))
-              ) : null}
+              {studioImages.length > 0
+                ? studioImages.map((imgUrl, index) => (
+                    <img
+                      key={`${imgUrl}-${index}`}
+                      alt={`${shop?.shopName || "Studio"} interior ${index + 1}`}
+                      className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${
+                        activeSlide === index
+                          ? "opacity-100 z-[1]"
+                          : "opacity-0 z-0 pointer-events-none"
+                      }`}
+                      src={imgUrl}
+                      loading={index === 0 ? "eager" : "lazy"}
+                    />
+                  ))
+                : null}
 
               {/* Multiple images indicator pills */}
               {studioImages.length > 1 && (
@@ -276,7 +278,8 @@ export default function StudioOverview({
                     <a
                       className="inline-flex items-center gap-1 mt-1.5 text-xs text-[#333333] font-medium hover:underline"
                       href={`https://maps.google.com/?q=${encodeURIComponent(
-                        shop?.location || "Nail Art Studio Jaipur Rajasthan India"
+                        shop?.location ||
+                          "Nail Art Studio Jaipur Rajasthan India",
                       )}`}
                       rel="noopener noreferrer"
                       target="_blank"
@@ -460,9 +463,7 @@ export default function StudioOverview({
             <MyWork />
           </section>
         ) : (
-          <section className="bg-surface p-6 sm:px-8 sm:py-14">
-            <MyWork />
-          </section>
+          <MyWork />
         )}
       </main>
     </div>

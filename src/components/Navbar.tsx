@@ -6,7 +6,10 @@ const imgSrc = (img: string | { src?: string }) =>
 
 export default function Navbar() {
   return (
-    <nav className="fixed top-0 left-0 w-full z-[100]" aria-label="Main Navigation">
+    <nav
+      className="fixed top-0 left-0 w-full z-[100]"
+      aria-label="Main Navigation"
+    >
       <div className="backdrop-blur-lg bg-white/85 border-b border-black/10 shadow-xs px-4 sm:px-6 py-3.5 transition-all">
         <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Site Logo */}

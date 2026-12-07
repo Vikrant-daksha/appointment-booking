@@ -56,7 +56,7 @@ export default function Hero() {
           </p>
 
           <Button
-            className="w-full sm:w-64"
+            className="w-full py-6 text-xl sm:text-2xl sm:py-7 sm:px-10 sm:w-90"
             onClick={() => (window.location.href = "/book")}
           >
             Book Appointment

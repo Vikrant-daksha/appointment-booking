@@ -1,7 +1,7 @@
 # 📖 Cherrybrush Booking & Admin API Specification
 
 > **Target Audience:** Frontend engineers and AI agents scaffolding customer-facing booking portals and admin dashboards.  
-> **Backend Implementation:** Express + MongoDB ([`admin.ts`](file:///c:/Users/vikra/Desktop/cherrybrush_to_do_list/artifacts/api-server/src/routes/admin.ts), [`booking.ts`](file:///c:/Users/vikra/Desktop/cherrybrush_to_do_list/artifacts/api-server/src/routes/booking.ts), [`adminAuth.ts`](file:///c:/Users/vikra/Desktop/cherrybrush_to_do_list/artifacts/api-server/src/lib/adminAuth.ts)).
+> **Backend Implementation:** Express + MongoDB [`admin.ts`], [`booking.ts`], [`adminAuth.ts`]
 
 ---
 

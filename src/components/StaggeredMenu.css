@@ -77,6 +77,10 @@
   will-change: transform;
 }
 
+.sm-icon-line-v {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
 .staggered-menu-panel {
   position: fixed;
   top: 0;
@@ -93,12 +97,19 @@
   padding: 5.5rem 2rem 2.5rem 2.5rem;
   overflow-y: auto;
   z-index: 120;
+  transform: translateX(100%);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+[data-open] .staggered-menu-panel {
   pointer-events: auto;
 }
 
 [data-position='left'] .staggered-menu-panel {
   right: auto;
   left: 0;
+  transform: translateX(-100%);
   box-shadow: 10px 0 30px rgba(0, 0, 0, 0.08);
 }
 
@@ -125,7 +136,12 @@
   right: 0;
   height: 100%;
   width: 100%;
-  transform: translateX(0);
+  transform: translateX(100%);
+  visibility: hidden;
+}
+
+[data-position='left'] .sm-prelayer {
+  transform: translateX(-100%);
 }
 
 .sm-panel-inner {

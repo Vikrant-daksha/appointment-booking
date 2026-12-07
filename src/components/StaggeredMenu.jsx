@@ -100,12 +100,31 @@ export const StaggeredMenu = ({
       preLayerElsRef.current = preLayers;
 
       const offscreen = position === "left" ? -100 : 100;
-      gsap.set([panel, ...preLayers], { xPercent: offscreen, opacity: 1 });
+      gsap.set([panel, ...preLayers], {
+        x: 0,
+        xPercent: offscreen,
+        opacity: 1,
+        visibility: openRef.current ? "visible" : "hidden",
+      });
       if (preContainer) {
-        gsap.set(preContainer, { xPercent: 0, opacity: 1 });
+        gsap.set(preContainer, { x: 0, xPercent: 0, opacity: 1 });
       }
-      gsap.set(plusH, { transformOrigin: "50% 50%", rotate: 0 });
-      gsap.set(plusV, { transformOrigin: "50% 50%", rotate: 90 });
+      gsap.set(plusH, {
+        transformOrigin: "50% 50%",
+        x: 0,
+        y: 0,
+        xPercent: -50,
+        yPercent: -50,
+        rotate: 0,
+      });
+      gsap.set(plusV, {
+        transformOrigin: "50% 50%",
+        x: 0,
+        y: 0,
+        xPercent: -50,
+        yPercent: -50,
+        rotate: 90,
+      });
       gsap.set(icon, { rotate: 0, transformOrigin: "50% 50%" });
       gsap.set(textInner, { yPercent: 0 });
       if (toggleBtnRef.current)
@@ -135,6 +154,8 @@ export const StaggeredMenu = ({
     const layerStates = layers.map((el) => ({ el, start: offscreen }));
     const panelStart = offscreen;
 
+    gsap.set([panel, ...layers], { visibility: "visible", x: 0 });
+
     if (itemEls.length) {
       gsap.set(itemEls, { yPercent: 140, rotate: 10 });
     }
@@ -147,8 +168,8 @@ export const StaggeredMenu = ({
     layerStates.forEach((ls, i) => {
       tl.fromTo(
         ls.el,
-        { xPercent: ls.start },
-        { xPercent: 0, duration: 0.5, ease: "power4.out" },
+        { x: 0, xPercent: ls.start },
+        { x: 0, xPercent: 0, duration: 0.5, ease: "power4.out" },
         i * 0.07,
       );
     });
@@ -157,8 +178,8 @@ export const StaggeredMenu = ({
     const panelDuration = 0.65;
     tl.fromTo(
       panel,
-      { xPercent: panelStart },
-      { xPercent: 0, duration: panelDuration, ease: "power4.out" },
+      { x: 0, xPercent: panelStart },
+      { x: 0, xPercent: 0, duration: panelDuration, ease: "power4.out" },
       panelInsertTime,
     );
 
@@ -221,11 +242,13 @@ export const StaggeredMenu = ({
     closeTweenRef.current?.kill();
     const offscreen = position === "left" ? -100 : 100;
     closeTweenRef.current = gsap.to(all, {
+      x: 0,
       xPercent: offscreen,
       duration: 0.32,
       ease: "power3.in",
       overwrite: "auto",
       onComplete: () => {
+        gsap.set(all, { visibility: "hidden" });
         const itemEls = Array.from(
           panel.querySelectorAll(".sm-panel-itemLabel"),
         );

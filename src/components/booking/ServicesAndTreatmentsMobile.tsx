@@ -258,7 +258,7 @@ export default function ServicesAndTreatmentsMobile({
       {/* Mobile version: Rendered on screens smaller than md (< 768px) */}
 
       {/* Desktop version: Rendered on screens md and larger (>= 768px) */}
-      <div className="block md:hidden font-body-md text-[#1b1b1e] antialiased bg-[#fbf8fc] min-h-screen pt-18">
+      <div className="block md:hidden font-body-md text-[#1b1b1e] antialiased bg-[#fbf8fc] min-h-screen pt-16">
         <div className="flex w-full min-h-screen">
           {/* Vertical Sticky Left Navbar */}
           <aside className="sticky top-0 h-screen w-20 shrink-0 bg-[#FFFFFF] border-r border-[#E4E4E7] py-3 px-1.5 flex flex-col items-center z-30 overflow-y-auto scrollbar-none">
