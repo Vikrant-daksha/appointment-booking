@@ -1,13 +1,12 @@
 {
   // Cloudflare Workers Static Assets configuration for Astro
   "$schema": "https://unpkg.com/wrangler@latest/config-schema.json",
-  "name": "cherrybrush",
+  "name": "appointment-booking",
   "compatibility_date": "2026-12-07",
   "assets": {
     "directory": "./dist",
     // Matches vercel.json cleanUrls + trailingSlash: false behavior
     "html_handling": "drop-trailing-slash",
-    "not_found_handling": "404-page"
-  }
+    "not_found_handling": "404-page",
+  },
 }
-
