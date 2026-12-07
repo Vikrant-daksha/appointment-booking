@@ -14,8 +14,7 @@ export type Env = z.infer<typeof envSchema>;
 function parseEnv(): Env {
   // Astro natively exposes client-accessible variables via import.meta.env.PUBLIC_*
   const rawBackendUrl =
-    import.meta.env.PUBLIC_BACKEND_URL ||
-    import.meta.env.BACKEND_URL;
+    import.meta.env.PUBLIC_BACKEND_URL || import.meta.env.BACKEND_URL;
 
   const result = envSchema.safeParse({
     BACKEND_URL: rawBackendUrl,
