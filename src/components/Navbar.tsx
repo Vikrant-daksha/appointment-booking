@@ -1,10 +1,21 @@
+import { useEffect } from "react";
 import logo from "../assets/logo.jpeg";
+import { prefetchPublicBookingBase } from "../hooks/useBookingData.ts";
 import StaggeredMenu from "./StaggeredMenu.jsx";
 
 const imgSrc = (img: string | { src?: string }) =>
   typeof img === "string" ? img : img.src;
 
 export default function Navbar() {
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      !window.location.pathname.startsWith("/admin")
+    ) {
+      void prefetchPublicBookingBase();
+    }
+  }, []);
+
   return (
     <nav
       className="fixed top-0 left-0 w-full z-[100]"

@@ -1,17 +1,16 @@
 import React, { useState, useMemo, useEffect, useRef } from "react";
-import {
-  useQuery,
-  useMutation,
-  QueryClientProvider,
-} from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "../../lib/queryClient.ts";
+import { navigateTo } from "../../lib/navigation.ts";
+import {
+  useShop,
+  useTakenSlots,
+  useCreateBooking,
+} from "../../hooks/useBookingData.ts";
 import { CartProvider, useCart } from "../../context/CartContext.tsx";
-import { apiFetch } from "../../lib/api.ts";
-import { zodEnv } from "../../lib/zodEnv.ts";
 import type {
   PublicShop,
   BookingCreateRequest,
-  BookingCreateResponse,
 } from "../../types/booking.ts";
 import {
   AlertCircle,
@@ -190,20 +189,8 @@ function DateTimeSlotPickerContent({
   const [notes, setNotes] = useState<string>("");
   const [bookingError, setBookingError] = useState<string | null>(null);
 
-  // 1. Fetch Shop details to retrieve shopId and openingTimings
-  const { data: shop, isLoading: isShopLoading } = useQuery<PublicShop>({
-    queryKey: ["shop"],
-    queryFn: async () => {
-      let res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/get-shop`).catch(
-        () => null,
-      );
-      if (!res || !res.ok) {
-        res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-      }
-      if (!res.ok) throw new Error("Failed to load shop details");
-      const json = await res.json();
-      return (json.shop ?? json.data ?? json) as PublicShop;
-    },
+  // 1. Fetch Shop details from shared TanStack Query cache (already warm if user visited /book or /book/services)
+  const { data: shop, isLoading: isShopLoading } = useShop({
     initialData: initialShop,
   });
 
@@ -315,29 +302,11 @@ function DateTimeSlotPickerContent({
     return selectedIsoDate === formatIsoDate(new Date());
   }, [selectedIsoDate]);
 
-  // 2. Fetch taken slots for the selected date and shop (BackendSpec.md line 485-486)
-  const { data: takenSlotsData, isLoading: isTakenLoading } = useQuery<{
-    success: boolean;
-    takenSlots: string[];
-  }>({
-    queryKey: ["taken-slots", resolvedShopId, selectedIsoDate],
-    queryFn: async () => {
-      if (!resolvedShopId || !selectedIsoDate) {
-        return { success: true, takenSlots: [] };
-      }
-      const res = await apiFetch(
-        `${zodEnv.BACKEND_URL}/bookings/taken-slots?date=${encodeURIComponent(
-          selectedIsoDate,
-        )}&shopId=${encodeURIComponent(resolvedShopId)}`,
-      );
-      if (!res.ok) {
-        throw new Error("Failed to load taken slots");
-      }
-      return res.json();
-    },
-    enabled: Boolean(resolvedShopId && selectedIsoDate),
-    staleTime: 1000 * 30, // 30s fresh cache
-  });
+  // 2. Fetch taken slots ONLY here on the booking page
+  const { data: takenSlotsData, isLoading: isTakenLoading } = useTakenSlots(
+    resolvedShopId,
+    selectedIsoDate,
+  );
 
   // 3. Resolve day's opening timings from shop.openingTimings (BackendSpec.md line 33-41)
   const daySchedule = useMemo(() => {
@@ -386,98 +355,70 @@ function DateTimeSlotPickerContent({
   }, [totalMinutes]);
 
   // TanStack Query useMutation for POST /bookings/create (BackendSpec.md C.8)
-  const bookingMutation = useMutation<
-    BookingCreateResponse,
-    Error,
-    BookingCreateRequest
-  >({
-    mutationFn: async (payload: BookingCreateRequest) => {
+  const createBooking = useCreateBooking();
+  const bookingMutation = {
+    isPending: createBooking.isPending,
+    mutateAsync: async (payload: BookingCreateRequest) => {
       setBookingError(null);
-      const res = await apiFetch(`${zodEnv.BACKEND_URL}/bookings/create`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(payload),
-      });
+      try {
+        const data = await createBooking.mutateAsync(payload);
 
-      const data = await res.json().catch(() => null);
-
-      if (!res.ok || !data?.success) {
-        const errorMsg =
-          data?.message ||
-          (res.status === 409
-            ? "This time slot is already booked. Please choose another."
-            : "Failed to confirm booking. Please try again.");
-        throw new Error(errorMsg);
-      }
-
-      return data;
-    },
-    onSuccess: (data) => {
-      // 1. Immediately invalidate taken slots cache so calendar reflects newly reserved slot
-      queryClient.invalidateQueries({
-        queryKey: ["taken-slots", resolvedShopId, selectedIsoDate],
-      });
-
-      // 2. Persist confirmed booking receipt in sessionStorage for the confirmation receipt screen
-      if (typeof window !== "undefined") {
-        try {
-          sessionStorage.setItem(
-            "lastBooking",
-            JSON.stringify({
-              booking: {
-                ...data.booking,
-                customerEmail: customerEmail.trim(),
-              },
-              shopName: shop?.shopName || "Cherrybrush Studio",
-              location: shop?.location || "",
-              phone: shop?.phone || "",
-              durationText,
-              totalAmount,
-            }),
-          );
-        } catch (e) {
-          console.warn("Could not cache lastBooking in sessionStorage:", e);
+        // Persist confirmed booking receipt in sessionStorage for the confirmation receipt screen
+        if (typeof window !== "undefined") {
+          try {
+            sessionStorage.setItem(
+              "lastBooking",
+              JSON.stringify({
+                booking: {
+                  ...data.booking,
+                  customerEmail: customerEmail.trim(),
+                },
+                shopName: shop?.shopName || "Cherrybrush Studio",
+                location: shop?.location || "",
+                phone: shop?.phone || "",
+                durationText,
+                totalAmount,
+              }),
+            );
+          } catch (e) {
+            console.warn("Could not cache lastBooking in sessionStorage:", e);
+          }
         }
+
+        clearCart();
+
+        onContinue?.(
+          selectedSlot,
+          selectedDateFormatted,
+          selectedIsoDate,
+          customerName.trim(),
+          `+91 ${phoneNumber.trim()}`,
+          customerEmail.trim(),
+        );
+
+        setTimeout(() => {
+          const bookingId = data?.booking?._id || data?.booking?.id || "";
+          const redirectUrl = bookingId
+            ? `/book/confirmed?id=${encodeURIComponent(bookingId)}`
+            : "/book/confirmed";
+          navigateTo(redirectUrl);
+        }, 1500);
+
+        return data;
+      } catch (err) {
+        setBookingError(
+          err instanceof Error ? err.message : "Failed to confirm booking.",
+        );
+        throw err;
       }
-
-      // 3. Clear cart external store
-      clearCart();
-
-      // 4. Notify optional onContinue callback
-      onContinue?.(
-        selectedSlot,
-        selectedDateFormatted,
-        selectedIsoDate,
-        customerName.trim(),
-        `+91 ${phoneNumber.trim()}`,
-        customerEmail.trim(),
-      );
-
-      // 5. 1.5 second delay before redirecting user to the new confirmed page
-      setTimeout(() => {
-        const bookingId = data?.booking?._id || data?.booking?.id || "";
-        const redirectUrl = bookingId
-          ? `/book/confirmed?id=${encodeURIComponent(bookingId)}`
-          : "/book/confirmed";
-        window.location.href = redirectUrl;
-      }, 1500);
     },
-    onError: (err: Error) => {
-      setBookingError(err.message || "Failed to confirm booking.");
-      // Invalidate slots in case it was a 409 conflict so UI updates taken states
-      queryClient.invalidateQueries({
-        queryKey: ["taken-slots", resolvedShopId, selectedIsoDate],
-      });
-    },
-  });
+  };
 
   const handleModifySelection = () => {
     if (onModifySelection) {
       onModifySelection();
     } else {
-      window.location.href = "/book/services";
+      navigateTo("/book/services");
     }
   };
 

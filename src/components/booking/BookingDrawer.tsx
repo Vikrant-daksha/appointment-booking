@@ -1,8 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { CartProvider, useCart } from "../../context/CartContext.tsx";
-import { apiFetch } from "../../lib/api.ts";
-import { zodEnv } from "../../lib/zodEnv.ts";
-import type { PublicShop } from "../../types/booking.ts";
+import { navigateTo } from "../../lib/navigation.ts";
 import { ArrowRight, ShoppingBag, Trash2, X } from "lucide-react";
 
 export interface BookingDrawerProps {
@@ -11,41 +9,11 @@ export interface BookingDrawerProps {
 }
 
 function BookingDrawerContent({
-  initialShopName,
   onProceedToBooking,
 }: BookingDrawerProps) {
   const { items, removeItem, totalAmount, totalMinutes, totalCount } =
     useCart();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [shopName, setShopName] = useState<string>(initialShopName || "");
-
-  // Load shop name if not provided
-  useEffect(() => {
-    if (initialShopName) {
-      setShopName(initialShopName);
-      return;
-    }
-
-    let isMounted = true;
-    (async () => {
-      try {
-        const res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-        if (res.ok) {
-          const json = await res.json();
-          const loadedShop: PublicShop = json.shop ?? json.data ?? json;
-          if (isMounted && loadedShop?.shopName) {
-            setShopName(loadedShop.shopName);
-          }
-        }
-      } catch (e) {
-        // Silently fallback
-      }
-    })();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [initialShopName]);
 
   // If cart is empty, do not show drawer or modal
   if (!items || items.length === 0) {
@@ -115,7 +83,7 @@ function BookingDrawerContent({
                 if (onProceedToBooking) {
                   onProceedToBooking();
                 } else {
-                  window.location.href = "/book/appointment";
+                  navigateTo("/book/appointment");
                 }
               }}
               className="flex items-center gap-1.5 px-5 py-2.5 rounded-full text-[#ffffff] text-xs font-medium tracking-wide transition-colors shadow-sm bg-[#333333] hover:bg-[#1e1e1e]"
@@ -232,7 +200,7 @@ function BookingDrawerContent({
                   if (onProceedToBooking) {
                     onProceedToBooking();
                   } else {
-                    window.location.href = "/book/appointment";
+                    navigateTo("/book/appointment");
                   }
                 }}
                 className="w-full py-3 rounded-full bg-[#333333] text-[#ffffff] hover:bg-[#1e1e1e] text-xs font-semibold tracking-wider uppercase transition-colors shadow-sm text-center"

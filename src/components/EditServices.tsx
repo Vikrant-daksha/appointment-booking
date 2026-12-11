@@ -1,15 +1,17 @@
 import React, { useState, useEffect } from "react";
 import {
-  useQuery,
   useMutation,
   useQueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { queryClient } from "../lib/queryClient.ts";
-import { apiFetch, getStoredAdminInfo } from "../lib/api.ts";
-import { zodEnv } from "../lib/zodEnv.ts";
 import {
-  type PublicShop,
+  useShop,
+  useServices,
+  bookingKeys,
+} from "../hooks/useBookingData.ts";
+import { apiFetch, getStoredAdminInfo } from "../lib/api.ts";
+import {
   type Service,
   ServiceCreateSchema,
 } from "../types/booking.ts";
@@ -61,24 +63,12 @@ function EditServicesInner() {
     }
   }, []);
 
-  // 1. Fetch Shop details via useQuery
+  // 1. Fetch Shop details via shared useShop hook
   const {
     data: shop,
     isLoading: isShopLoading,
     error: shopError,
-  } = useQuery<PublicShop>({
-    queryKey: ["shop"],
-    queryFn: async () => {
-      let res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/get-shop`).catch(() => null);
-      if (!res || !res.ok) {
-        res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-      }
-      if (!res.ok) throw new Error("Failed to load shop details");
-      const json = await res.json();
-      return (json.shop ?? json.data ?? json) as PublicShop;
-    },
-    enabled: isAuthenticated === true,
-  });
+  } = useShop({ enabled: isAuthenticated === true });
 
   const storedAdmin = typeof window !== "undefined" ? getStoredAdminInfo() : null;
   const shopId = shop?._id ?? shop?.id ?? (shop as any)?.shopId ?? storedAdmin?.adminId;
@@ -87,34 +77,14 @@ function EditServicesInner() {
     typeof window !== "undefined" ? localStorage.getItem("adminId") : null;
   const effectiveShopId = storedAdminId || shopId;
 
-  // 2. Fetch Services catalog with key ['services'] via useQuery
+  // 2. Fetch Services catalog via shared useServices hook (with includeDown=true for admin)
   const {
     data: services = [],
     isLoading: isServicesLoading,
     error: servicesError,
-  } = useQuery<Service[]>({
-    queryKey: ["services"],
-    queryFn: async () => {
-      const token = localStorage.getItem("accessToken");
-      const url = effectiveShopId
-        ? `${zodEnv.BACKEND_URL}/admin/services?shopId=${effectiveShopId}&includeDown=true`
-        : `${zodEnv.BACKEND_URL}/admin/services?includeDown=true`;
-
-      let res = await apiFetch(url, {
-        headers: token ? { Authorization: `Bearer ${token}` } : {},
-      });
-
-      if (!res.ok) {
-        res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/services`, {
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-      }
-
-      if (!res.ok) throw new Error("Failed to load services");
-      const json = await res.json();
-      const list = json.services ?? json.data ?? json;
-      return Array.isArray(list) ? list : [];
-    },
+  } = useServices({
+    shopId: effectiveShopId,
+    includeDown: true,
     enabled: isAuthenticated === true,
   });
 
@@ -259,7 +229,7 @@ function EditServicesInner() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["services"] });
+      queryClient.invalidateQueries({ queryKey: bookingKeys.allServices });
       setSuccessMessage("Service created and added to catalog successfully!");
       handleCancelEdit();
       setTimeout(() => setSuccessMessage(""), 5000);
@@ -312,7 +282,7 @@ function EditServicesInner() {
       return await res.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["services"] });
+      queryClient.invalidateQueries({ queryKey: bookingKeys.allServices });
       setSuccessMessage(`Service "${serviceName}" updated successfully!`);
       handleCancelEdit();
       setTimeout(() => setSuccessMessage(""), 5000);
@@ -353,7 +323,7 @@ function EditServicesInner() {
       return await res.json();
     },
     onSuccess: (_, deletedId) => {
-      queryClient.invalidateQueries({ queryKey: ["services"] });
+      queryClient.invalidateQueries({ queryKey: bookingKeys.allServices });
       setSuccessMessage("Service deleted successfully!");
       if (
         editingService &&

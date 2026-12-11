@@ -473,21 +473,21 @@ export default function CardFlip({
         axis === "y" ? "touch-pan-y" : "touch-pan-x",
         className,
       )}
-      onKeyDown={onKeyDown}
-      onLostPointerCapture={(e) => release(e, true)}
-      onPointerCancel={(e) => release(e, true)}
-      onPointerDown={onPointerDown}
-      onPointerLeave={() => {
-        if (sim.current.pointerId === null) {
-          setTilt(0, 0);
-        }
-      }}
-      onPointerMove={onPointerMove}
-      onPointerUp={(e) => release(e, false)}
-      ref={rootRef}
-      role="group"
-      // biome-ignore lint/a11y/noNoninteractiveTabindex: Enter and Space flip the card while it has focus
-      tabIndex={0}
+      // onKeyDown={onKeyDown}
+      // onLostPointerCapture={(e) => release(e, true)}
+      // onPointerCancel={(e) => release(e, true)}
+      // onPointerDown={onPointerDown}
+      // onPointerLeave={() => {
+      //   if (sim.current.pointerId === null) {
+      //     setTilt(0, 0);
+      //   }
+      // }}
+      // onPointerMove={onPointerMove}
+      // onPointerUp={(e) => release(e, false)}
+      // ref={rootRef}
+      // role="group"
+      // // biome-ignore lint/a11y/noNoninteractiveTabindex: Enter and Space flip the card while it has focus
+      // tabIndex={0}
     >
       {/* Floor shadow: narrows and fades as the card turns edge-on. */}
       <div

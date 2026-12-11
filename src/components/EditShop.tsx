@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import {
-  useQuery,
   useMutation,
   useQueryClient,
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { queryClient } from "../lib/queryClient.ts";
+import { useShop, bookingKeys } from "../hooks/useBookingData.ts";
 import { apiFetch, getStoredAdminInfo } from "../lib/api.ts";
 import { zodEnv } from "../lib/zodEnv.ts";
-import type { PublicShop } from "../types/booking.ts";
 import {
   SortableImageGrid,
   type SortableImageItem,
@@ -95,24 +94,12 @@ function EditShopInner() {
     }
   }, []);
 
-  // 1. Fetch Shop details via useQuery using key ["shop"]
+  // 1. Fetch Shop details via shared useShop hook using key ["shop"]
   const {
     data: shop,
     isLoading: isShopLoading,
     error: shopQueryError,
-  } = useQuery<PublicShop>({
-    queryKey: ["shop"],
-    queryFn: async () => {
-      let res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/get-shop`).catch(() => null);
-      if (!res || !res.ok) {
-        res = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-      }
-      if (!res.ok) throw new Error("Failed to load shop details");
-      const json = await res.json();
-      return (json.shop ?? json.data ?? json) as PublicShop;
-    },
-    enabled: isAuthenticated === true,
-  });
+  } = useShop({ enabled: isAuthenticated === true });
 
   // Populate local form state when query data arrives
   useEffect(() => {
@@ -200,7 +187,7 @@ function EditShopInner() {
     },
     onSuccess: () => {
       // Invalidate the shop query key so the whole app receives fresh data
-      queryClient.invalidateQueries({ queryKey: ["shop"] });
+      queryClient.invalidateQueries({ queryKey: bookingKeys.shop });
       queryClient.invalidateQueries({ queryKey: ["adminShop"] });
 
       setSuccessMessage("Shop profile and operating hours updated successfully!");

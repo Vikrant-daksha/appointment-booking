@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Navbar from '../components/Navbar.tsx';
 
@@ -129,6 +130,7 @@ const jsonLd = {
 
 		<!-- Structured Data JSON-LD for Local Search Domination -->
 		<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+		<ClientRouter />
 	</head>
 	<body>
 		<Navbar client:load />

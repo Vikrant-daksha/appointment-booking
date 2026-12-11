@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useMemo, Suspense } from "react";
-import { apiFetch } from "../../lib/api.ts";
-import { zodEnv } from "../../lib/zodEnv.ts";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "../../lib/queryClient.ts";
+import { getOptimizedCloudinaryUrl } from "../../lib/cloudinary.ts";
+import { useShop, useServices } from "../../hooks/useBookingData.ts";
 import type { PublicShop, Service } from "../../types/booking.ts";
 import {
   MobileCategoryNavSkeleton,
   MobileServicesListSkeleton,
 } from "./ServicesSkeleton.tsx";
+import NailCategoryIcon from "./NailCategoryIcon.tsx";
 import { useCart, MAX_CART_LIMIT } from "../../context/CartContext.tsx";
 import BookingDrawer from "./BookingDrawer.tsx";
 import {
@@ -48,18 +51,22 @@ export interface ServicesAndTreatmentsProps {
   initialShop?: PublicShop;
   initialServices?: Service[];
   onProceedToBooking?: () => void;
+  hideDrawer?: boolean;
 }
 
-export default function ServicesAndTreatmentsMobile({
+function ServicesAndTreatmentsMobileContent({
   initialShop,
   initialServices,
   onProceedToBooking,
+  hideDrawer = false,
 }: ServicesAndTreatmentsProps) {
-  const [shop, setShop] = useState<PublicShop | null>(initialShop ?? null);
-  const [backendServices, setBackendServices] = useState<Service[]>(
-    initialServices ?? [],
-  );
-  const [isLoading, setIsLoading] = useState(!initialServices);
+  const { data: shop } = useShop({ initialData: initialShop });
+  const {
+    data: backendServices = [],
+    isLoading: isServicesLoading,
+  } = useServices({ initialData: initialServices });
+  const isLoading = isServicesLoading && backendServices.length === 0;
+
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [durationFilter, setDurationFilter] = useState<string>("all");
@@ -81,49 +88,6 @@ export default function ServicesAndTreatmentsMobile({
       }
     }
   }, []);
-
-  // 2. Fetch live shop and services catalog from backend if not provided as initial props
-  useEffect(() => {
-    if (initialServices && initialServices.length > 0) return;
-
-    let isMounted = true;
-    (async () => {
-      try {
-        setIsLoading(true);
-        const shopRes = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-        if (!shopRes.ok) throw new Error("Failed to load shop");
-        const shopJson = await shopRes.json();
-        const loadedShop: PublicShop =
-          shopJson.shop ?? shopJson.data ?? shopJson;
-
-        if (isMounted) setShop(loadedShop);
-
-        const shopId = loadedShop?.id ?? loadedShop?._id;
-        if (shopId) {
-          const svcRes = await apiFetch(
-            `${zodEnv.BACKEND_URL}/admin/services?shopId=${shopId}`,
-          );
-          if (svcRes.ok) {
-            const svcJson = await svcRes.json();
-            if (isMounted) {
-              setBackendServices(svcJson.services ?? []);
-            }
-          }
-        }
-      } catch (err) {
-        console.warn(
-          "Could not fetch backend services, using fallback catalogue:",
-          err,
-        );
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    })();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [initialServices]);
 
   // 3. Transform backend services into normalized ServiceItems
   const allServices: ServiceItem[] = useMemo(() => {
@@ -160,7 +124,10 @@ export default function ServicesAndTreatmentsMobile({
           priceDisplay: priceStr,
           time: s.serviceDuration || "",
           description: (s as any).description || "",
-          image: s.serviceImages?.[0] || "",
+          image: getOptimizedCloudinaryUrl(s.serviceImages?.[0] || "", {
+            width: 500,
+            height: 500,
+          }),
           options: s.serviceOptions,
         };
       });
@@ -322,15 +289,11 @@ export default function ServicesAndTreatmentsMobile({
                         }`}
                       >
                         <div
-                          className={`relative w-10 h-10 rounded-full overflow-hidden shrink-0 border bg-[#F4F4F5] ${
+                          className={`relative w-10 h-10 rounded-full overflow-hidden shrink-0 border flex items-center justify-center bg-[#FAFAFA] text-[#333333] ${
                             isActive ? "border-white/30" : "border-[#E4E4E7]"
                           }`}
                         >
-                          <img
-                            src={cat.img}
-                            alt={cat.title}
-                            className="w-full h-full object-cover"
-                          />
+                          <NailCategoryIcon className="w-4 h-6" />
                         </div>
                         <span className="text-[10px] font-medium leading-tight mt-1 line-clamp-1 w-full text-center">
                           {cat.title}
@@ -473,6 +436,8 @@ export default function ServicesAndTreatmentsMobile({
                                         <img
                                           src={service.image}
                                           alt={service.name}
+                                          loading="lazy"
+                                          decoding="async"
                                           className="w-full h-full object-cover"
                                         />
                                       </div>
@@ -548,10 +513,12 @@ export default function ServicesAndTreatmentsMobile({
         </div>
 
         {/* GLOBAL STICKY BOTTOM CART DRAWER & MODAL */}
-        <BookingDrawer
-          initialShopName={shop?.shopName}
-          onProceedToBooking={onProceedToBooking}
-        />
+        {!hideDrawer && (
+          <BookingDrawer
+            initialShopName={shop?.shopName}
+            onProceedToBooking={onProceedToBooking}
+          />
+        )}
 
         {/* Feature Customization Modal */}
         {configuringService && (
@@ -566,5 +533,15 @@ export default function ServicesAndTreatmentsMobile({
         )}
       </div>
     </>
+  );
+}
+
+export default function ServicesAndTreatmentsMobile(
+  props: ServicesAndTreatmentsProps,
+) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ServicesAndTreatmentsMobileContent {...props} />
+    </QueryClientProvider>
   );
 }

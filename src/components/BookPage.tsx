@@ -1,35 +1,19 @@
-import { useEffect, useState } from "react";
-import { apiFetch } from "../lib/api.ts";
-import { zodEnv } from "../lib/zodEnv.ts";
-import type { PublicShop, Service } from "../types/booking.ts";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "../lib/queryClient.ts";
+import { useShop, useServices } from "../hooks/useBookingData.ts";
 
-export default function BookPage() {
-  const [shop, setShop] = useState<PublicShop | null>(null);
-  const [services, setServices] = useState<Service[]>([]);
-  const [error, setError] = useState("");
+function BookPageContent() {
+  const { data: shop, isLoading: isShopLoading, error: shopError } = useShop();
+  const { data: services = [] } = useServices();
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const shopRes = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-        if (!shopRes.ok) throw new Error("Failed to load shop");
-        const shopJson = await shopRes.json();
-        setShop(shopJson.shop);
-
-        const shopId = shopJson.shop?.id ?? shopJson.shop?._id;
-        if (shopId) {
-          const svcRes = await apiFetch(`${zodEnv.BACKEND_URL}/admin/services?shopId=${shopId}`);
-          if (!svcRes.ok) throw new Error("Failed to load services");
-          const svcJson = await svcRes.json();
-          setServices(svcJson.services);
-        }
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load");
-      }
-    })();
-  }, []);
-
-  if (error) return <div>{error}</div>;
+  if (shopError) {
+    return (
+      <div>
+        {shopError instanceof Error ? shopError.message : "Failed to load"}
+      </div>
+    );
+  }
+  if (isShopLoading && !shop) return <div>Loading…</div>;
   if (!shop) return <div>Loading…</div>;
 
   return (
@@ -68,8 +52,8 @@ export default function BookPage() {
                 {typeof svc.basePrice === "number"
                   ? `₹${svc.basePrice}`
                   : svc.basePrice.toString().startsWith("₹")
-                  ? svc.basePrice
-                  : `₹${svc.basePrice}`}
+                    ? svc.basePrice
+                    : `₹${svc.basePrice}`}
               </p>
             )}
             <p>{svc.serviceType}</p>
@@ -87,5 +71,13 @@ export default function BookPage() {
         ))}
       </ul>
     </div>
+  );
+}
+
+export default function BookPage() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BookPageContent />
+    </QueryClientProvider>
   );
 }

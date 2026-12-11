@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useMemo, Suspense } from "react";
-import { apiFetch } from "../../lib/api.ts";
-import { zodEnv } from "../../lib/zodEnv.ts";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "../../lib/queryClient.ts";
+import { getOptimizedCloudinaryUrl } from "../../lib/cloudinary.ts";
+import { useShop, useServices } from "../../hooks/useBookingData.ts";
 import type {
   PublicShop,
   Service,
   ServiceFeature,
 } from "../../types/booking.ts";
 import ServicesAndTreatmentsMobile from "./ServicesAndTreatmentsMobile.tsx";
+import NailCategoryIcon from "./NailCategoryIcon.tsx";
 import {
   DesktopCategoryNavSkeleton,
   DesktopServicesListSkeleton,
@@ -67,16 +70,18 @@ export interface ServicesAndTreatmentsProps {
   onProceedToBooking?: () => void;
 }
 
-export default function ServicesAndTreatments({
+function ServicesAndTreatmentsContent({
   initialShop,
   initialServices,
   onProceedToBooking,
 }: ServicesAndTreatmentsProps) {
-  const [shop, setShop] = useState<PublicShop | null>(initialShop ?? null);
-  const [backendServices, setBackendServices] = useState<Service[]>(
-    initialServices ?? [],
-  );
-  const [isLoading, setIsLoading] = useState(!initialServices);
+  const { data: shop } = useShop({ initialData: initialShop });
+  const {
+    data: backendServices = [],
+    isLoading: isServicesLoading,
+  } = useServices({ initialData: initialServices });
+  const isLoading = isServicesLoading && backendServices.length === 0;
+
   const [activeCategory, setActiveCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [durationFilter, setDurationFilter] = useState<string>("all");
@@ -98,49 +103,6 @@ export default function ServicesAndTreatments({
       }
     }
   }, []);
-
-  // 2. Fetch live shop and services catalog from backend if not provided as initial props
-  useEffect(() => {
-    if (initialServices && initialServices.length > 0) return;
-
-    let isMounted = true;
-    (async () => {
-      try {
-        setIsLoading(true);
-        const shopRes = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-        if (!shopRes.ok) throw new Error("Failed to load shop");
-        const shopJson = await shopRes.json();
-        const loadedShop: PublicShop =
-          shopJson.shop ?? shopJson.data ?? shopJson;
-
-        if (isMounted) setShop(loadedShop);
-
-        const shopId = loadedShop?.id ?? loadedShop?._id;
-        if (shopId) {
-          const svcRes = await apiFetch(
-            `${zodEnv.BACKEND_URL}/admin/services?shopId=${shopId}`,
-          );
-          if (svcRes.ok) {
-            const svcJson = await svcRes.json();
-            if (isMounted) {
-              setBackendServices(svcJson.services ?? []);
-            }
-          }
-        }
-      } catch (err) {
-        console.warn(
-          "Could not fetch backend services, using fallback catalogue:",
-          err,
-        );
-      } finally {
-        if (isMounted) setIsLoading(false);
-      }
-    })();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [initialServices]);
 
   // 3. Transform backend services into normalized ServiceItems
   const allServices: ServiceItem[] = useMemo(() => {
@@ -177,7 +139,10 @@ export default function ServicesAndTreatments({
           priceDisplay: priceStr,
           time: s.serviceDuration || "",
           description: (s as any).description || "",
-          image: s.serviceImages?.[0] || "",
+          image: getOptimizedCloudinaryUrl(s.serviceImages?.[0] || "", {
+            width: 500,
+            height: 500,
+          }),
           options: s.serviceOptions,
         };
       });
@@ -278,6 +243,7 @@ export default function ServicesAndTreatments({
           initialShop={initialShop}
           initialServices={initialServices}
           onProceedToBooking={onProceedToBooking}
+          hideDrawer={true}
         />
       </div>
 
@@ -406,17 +372,13 @@ export default function ServicesAndTreatments({
                                 }`}
                               >
                                 <div
-                                  className={`relative w-11 h-11 rounded-full overflow-hidden shrink-0 border bg-[#F4F4F5] ${
+                                  className={`relative w-11 h-11 rounded-full overflow-hidden shrink-0 border flex items-center justify-center bg-[#FAFAFA] text-[#333333] ${
                                     isActive
                                       ? "border-[#E4E4E7]/40"
                                       : "border-[#E4E4E7]"
                                   }`}
                                 >
-                                  <img
-                                    src={cat.img}
-                                    alt={cat.title}
-                                    className="w-full h-full object-cover"
-                                  />
+                                  <NailCategoryIcon className="w-[18px] h-7" />
                                 </div>
                                 <div className="min-w-0 flex-1 hidden sm:block">
                                   <div className="flex items-center justify-between">
@@ -509,6 +471,8 @@ export default function ServicesAndTreatments({
                                           <img
                                             src={service.image}
                                             alt={service.name}
+                                            loading="lazy"
+                                            decoding="async"
                                             className="w-full h-full object-cover"
                                           />
                                         </div>
@@ -606,5 +570,15 @@ export default function ServicesAndTreatments({
         </main>
       </div>
     </>
+  );
+}
+
+export default function ServicesAndTreatments(
+  props: ServicesAndTreatmentsProps,
+) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ServicesAndTreatmentsContent {...props} />
+    </QueryClientProvider>
   );
 }

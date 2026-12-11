@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { getOptimizedCloudinaryUrl } from "../../lib/cloudinary.ts";
 import type { ServiceFeature } from "../../types/booking.ts";
 import { useCart, MAX_CART_LIMIT } from "../../context/CartContext.tsx";
 import type { CartItem, CartOption } from "../../context/CartContext.tsx";
@@ -23,7 +24,7 @@ export interface ServiceItem {
 export function hasServiceFeatures(service: ServiceItem): boolean {
   if (!service.options) return false;
   return Object.values(service.options).some(
-    (features) => Array.isArray(features) && features.length > 0
+    (features) => Array.isArray(features) && features.length > 0,
   );
 }
 
@@ -46,14 +47,16 @@ export function FeatureSelectionModal({
     Math.min(
       MAX_CART_LIMIT,
       MAX_CART_LIMIT - totalCount,
-      MAX_CART_LIMIT - currentItemQty
-    )
+      MAX_CART_LIMIT - currentItemQty,
+    ),
   );
 
   const [qty, setQty] = useState(() => (maxAllowedQty > 0 ? 1 : 0));
 
   // Initialize selections with required single-choice defaults if present
-  const [selectedOptions, setSelectedOptions] = useState<Record<string, ServiceFeature[]>>(() => {
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<string, ServiceFeature[]>
+  >(() => {
     const initial: Record<string, ServiceFeature[]> = {};
     if (service.options) {
       Object.entries(service.options).forEach(([groupName, features]) => {
@@ -75,11 +78,13 @@ export function FeatureSelectionModal({
     groupName: string,
     feature: ServiceFeature,
     isSingle: boolean,
-    isRequired: boolean
+    isRequired: boolean,
   ) => {
     setSelectedOptions((prev) => {
       const currentList = prev[groupName] || [];
-      const isAlreadySelected = currentList.some((f) => f.name === feature.name);
+      const isAlreadySelected = currentList.some(
+        (f) => f.name === feature.name,
+      );
 
       if (isSingle) {
         if (isAlreadySelected) {
@@ -190,8 +195,12 @@ export function FeatureSelectionModal({
         <div className="p-4 sm:p-5 border-b border-[#E4E4E7] flex items-center justify-between bg-[#F4F4F5]/60">
           <div className="flex items-center gap-3 min-w-0 pr-2">
             <img
-              src={service.image}
+              src={getOptimizedCloudinaryUrl(service.image, {
+                width: 500,
+                height: 500,
+              })}
               alt={service.name}
+              decoding="async"
               className="w-12 h-12 rounded-xl object-cover border border-[#E4E4E7] shrink-0 bg-[#F4F4F5]"
             />
             <div className="min-w-0">
@@ -217,7 +226,8 @@ export function FeatureSelectionModal({
         <div className="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
           {service.options &&
             Object.entries(service.options).map(([groupName, features]) => {
-              if (!Array.isArray(features) || features.length === 0) return null;
+              if (!Array.isArray(features) || features.length === 0)
+                return null;
               const isRequired = features.some((f) => f.required);
               const isSingle = features.every((f) => f.oneOrMany === 1);
               const groupSelected = selectedOptions[groupName] || [];
@@ -238,15 +248,15 @@ export function FeatureSelectionModal({
                       {isRequired
                         ? "Required"
                         : isSingle
-                        ? "Choose 1"
-                        : "Optional"}
+                          ? "Choose 1"
+                          : "Optional"}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {features.map((feat) => {
                       const isSelected = groupSelected.some(
-                        (f) => f.name === feat.name
+                        (f) => f.name === feat.name,
                       );
                       return (
                         <button
@@ -361,4 +371,3 @@ export function FeatureSelectionModal({
     </div>
   );
 }
-

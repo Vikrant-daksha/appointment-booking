@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { apiFetch } from "../../lib/api.ts";
-import { zodEnv } from "../../lib/zodEnv.ts";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "../../lib/queryClient.ts";
+import { navigateTo } from "../../lib/navigation.ts";
+import { useShop, useServices } from "../../hooks/useBookingData.ts";
 import type { PublicShop, Service } from "../../types/booking.ts";
 import MyWork from "../MyWork.tsx";
+import NailCategoryIcon from "./NailCategoryIcon.tsx";
 import { MapPin, ArrowUpRight, Phone, PhoneCall, Clock } from "lucide-react";
+import CustomerReview from "../CustomerReview.tsx";
 
 export interface StudioScheduleItem {
   day: string;
@@ -27,66 +31,26 @@ const DAYS_OF_WEEK = [
   { key: "sunday", label: "Sunday" },
 ];
 
-export default function StudioOverview({
+function StudioOverviewContent({
   initialShop,
   initialServices,
   onSelectCategory,
 }: StudioOverviewProps) {
-  const [shop, setShop] = useState<PublicShop | null>(initialShop ?? null);
-  const [services, setServices] = useState<Service[]>(initialServices ?? []);
-  const [isLoading, setIsLoading] = useState(!initialShop);
-  const [error, setError] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
 
-  // Fetch shop & services from backend if not passed as initial props
-  useEffect(() => {
-    if (initialShop) return;
+  // Fetch shop & services in parallel via shared TanStack Query cache
+  const {
+    data: shop,
+    isLoading: isShopLoading,
+    error: shopError,
+    refetch: refetchShop,
+  } = useShop({ initialData: initialShop });
 
-    let isMounted = true;
-    (async () => {
-      try {
-        setIsLoading(true);
-        const shopRes = await apiFetch(`${zodEnv.BACKEND_URL}/admin/shop`);
-        if (!shopRes.ok) throw new Error("Failed to load shop profile");
-        const shopJson = await shopRes.json();
-        const loadedShop: PublicShop =
-          shopJson.shop ?? shopJson.data ?? shopJson;
+  const { data: services = [], isLoading: isServicesLoading } = useServices({
+    initialData: initialServices,
+  });
 
-        if (isMounted) {
-          setShop(loadedShop);
-        }
-
-        const shopId = loadedShop?.id ?? loadedShop?._id;
-        if (shopId) {
-          const svcRes = await apiFetch(
-            `${zodEnv.BACKEND_URL}/admin/services?shopId=${shopId}`,
-          );
-          if (svcRes.ok) {
-            const svcJson = await svcRes.json();
-            if (isMounted) {
-              setServices(svcJson.services ?? []);
-            }
-          }
-        }
-      } catch (err) {
-        if (isMounted) {
-          setError(
-            err instanceof Error
-              ? err.message
-              : "Failed to load studio details",
-          );
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    })();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [initialShop]);
+  const error = shopError instanceof Error ? shopError.message : "";
 
   // Today's day name to highlight in schedule
   const todayKey = useMemo(() => {
@@ -179,7 +143,7 @@ export default function StudioOverview({
     return () => clearInterval(timer);
   }, [studioImages.length]);
 
-  if (isLoading) {
+  if (isShopLoading && !shop) {
     return (
       <div className="bg-[#F4F4F5] text-[#18181B] min-h-screen py-10 px-4 sm:px-6 lg:px-8 font-body">
         <div className="max-w-[1380px] mx-auto space-y-8 animate-pulse">
@@ -199,7 +163,7 @@ export default function StudioOverview({
             <span>{error}</span>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => void refetchShop()}
               className="underline font-semibold ml-2 hover:text-amber-900"
             >
               Retry
@@ -390,14 +354,27 @@ export default function StudioOverview({
         </section>
 
         {/* Service Categories Navigation */}
-        {categoryTiles.length > 0 ? (
-          <section className="bg-surface p-6 sm:px-8 sm:py-14 ">
+        {isServicesLoading && categoryTiles.length === 0 ? (
+          <section className="bg-surface p-6 sm:px-8 sm:py-14 animate-pulse">
+            <div className="h-8 w-52 bg-[#E4E4E7] rounded mb-8"></div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-6 sm:gap-4 justify-items-center">
+              {Array.from({ length: 6 }).map((_, idx) => (
+                <div key={idx} className="flex flex-col items-center gap-3">
+                  <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#E4E4E7]" />
+                  <div className="h-3 w-20 bg-[#E4E4E7] rounded" />
+                </div>
+              ))}
+            </div>
+            <MyWork />
+          </section>
+        ) : categoryTiles.length > 0 ? (
+          <section className="bg-surface p-6 sm:px-8 sm:py-14">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-border">
               <div>
                 <h2 className="font-headline text-2xl sm:text-3xl text-foreground font-normal mt-0.5">
                   Service Categories
                 </h2>
-                <p className="text-xs text-muted-foreground mt-1">
+                <p className="text-xs text-muted-foreground mt-1 uppercase">
                   select a category
                 </p>
               </div>
@@ -418,7 +395,9 @@ export default function StudioOverview({
                         );
                         onSelectCategory(tile.id);
                       } else {
-                        window.location.href = `/book/services?serviceType=${encodeURIComponent(tile.name)}`;
+                        navigateTo(
+                          `/book/services?serviceType=${encodeURIComponent(tile.name)}`,
+                        );
                       }
                     }}
                     className="group flex flex-col items-center text-center cursor-pointer transition-transform duration-200 hover:-translate-y-1 w-full max-w-[160px]"
@@ -430,18 +409,8 @@ export default function StudioOverview({
                           : "border-border group-hover:border-[#333333]"
                       }`}
                     >
-                      <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-[#F4F4F5]">
-                        {tile.img ? (
-                          <img
-                            alt={tile.name}
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                            src={tile.img}
-                          />
-                        ) : (
-                          <span className="text-lg font-bold text-[#18181B]">
-                            {tile.name.charAt(0).toUpperCase()}
-                          </span>
-                        )}
+                      <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-[#FAFAFA] text-[#333333] transition-transform duration-300 group-hover:scale-105">
+                        <NailCategoryIcon className="w-9 h-14 sm:w-10 sm:h-16" />
                       </div>
                     </div>
                     <span
@@ -460,12 +429,24 @@ export default function StudioOverview({
                 );
               })}
             </div>
-            <MyWork />
+            <div className="max-w-7xl mx-auto mt-18">
+              <div className="border-b border-gray-300"></div>
+            </div>
           </section>
         ) : (
           <MyWork />
         )}
+        <MyWork />
+        <CustomerReview />
       </main>
     </div>
+  );
+}
+
+export default function StudioOverview(props: StudioOverviewProps) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <StudioOverviewContent {...props} />
+    </QueryClientProvider>
   );
 }

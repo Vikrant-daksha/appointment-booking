@@ -63,10 +63,11 @@ export const StaggeredMenu = ({
     return () => window.removeEventListener("storage", checkAuth);
   }, []);
 
-  // Compute menu routes: Appointment, Services We Provide, Cart, plus Admin links
+  // Compute menu routes: Services, Cart, Customer Reviews, plus Admin links
   const defaultItems = [
     { label: "Services", link: "/book/services" },
     { label: "Cart", link: "/book/cart" },
+    { label: "Customer Reviews", link: "/book/customer-reviews" },
     ...(isAdmin
       ? [
           { label: "Customer Bookings", link: "/admin/customer-bookings" },

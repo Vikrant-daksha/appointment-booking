@@ -1,0 +1,71 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import CustomerReviewsMasonry from '../../components/CustomerReviewsMasonry';
+
+import customer1 from '../../assets/customers/customer1.jpeg';
+import customer2 from '../../assets/customers/customer2.jpeg';
+import customer3 from '../../assets/customers/customer3.jpeg';
+import customer4 from '../../assets/customers/customer4.jpeg';
+import customer5 from '../../assets/customers/customer5.jpeg';
+import customer6 from '../../assets/customers/customer6.jpeg';
+import customer7 from '../../assets/customers/customer7.jpeg';
+import customer8 from '../../assets/customers/customer8.jpeg';
+import customer9 from '../../assets/customers/customer9.jpeg';
+import customer10 from '../../assets/customers/customer10.jpeg';
+import customer11 from '../../assets/customers/customer11.jpeg';
+import customer12 from '../../assets/customers/customer12.jpeg';
+import customer13 from '../../assets/customers/customer13.jpeg';
+
+const customerPhotos = [
+  customer1,
+  customer2,
+  customer3,
+  customer4,
+  customer5,
+  customer6,
+  customer7,
+  customer8,
+  customer9,
+  customer10,
+  customer11,
+  customer12,
+  customer13,
+];
+
+const reviewItems = customerPhotos.map((photo, index) => ({
+  id: `customer-review-${index + 1}`,
+  img: photo.src,
+  width: photo.width,
+  height: photo.height,
+  alt: `Cherrybrush Jaipur customer nail art review ${index + 1}`,
+}));
+---
+
+<Layout
+  title="Customer Reviews | Cherrybrush | Booking Service Jaipur"
+  description="Browse real customer nail art photos and client reviews from Cherrybrush nail art studio in Jaipur, India."
+  keywords="cherrybrush customer reviews, nail art studio jaipur reviews, gel nail extensions jaipur gallery, client nail art photos jaipur"
+>
+  <main class="min-h-screen bg-background pt-24 sm:pt-28 pb-20">
+    <section class="max-w-7xl mx-auto px-4 sm:px-10">
+      <div class="relative z-0 pointer-events-none select-none text-center pt-2 sm:pt-6">
+        <h1
+          class="font-bold text-gray-300 tracking-tighter uppercase leading-[0.88] whitespace-nowrap text-[clamp(2rem,8.8vw,7.5rem)]"
+          style="-webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 28%, rgba(0, 0, 0, 0.45) 70%, rgba(0, 0, 0, 0) 100%); mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 28%, rgba(0, 0, 0, 0.45) 70%, rgba(0, 0, 0, 0) 100%);"
+        >
+          Customer Reviews
+        </h1>
+      </div>
+
+      <div class="relative z-10 -mt-2 sm:-mt-4 md:-mt-8">
+        <CustomerReviewsMasonry
+          client:load
+          items={reviewItems}
+          gap={14}
+          radius={14}
+        />
+      </div>
+    </section>
+  </main>
+</Layout>
+

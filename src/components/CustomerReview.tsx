@@ -1,43 +1,73 @@
-import CardFlip from "./kokonutui/card-flip";
-import stack1 from "../assets/stack1.jpg";
-import stack2 from "../assets/stack 2.jpg";
-import stack3 from "../assets/stack 3.jpg";
+import customer1 from "../assets/customers/customer1.jpeg";
+import customer2 from "../assets/customers/customer2.jpeg";
+import customer3 from "../assets/customers/customer3.jpeg";
+import customer4 from "../assets/customers/customer4.jpeg";
+import customer5 from "../assets/customers/customer5.jpeg";
+import { Carousel, CarouselContent, CarouselItem } from "./ui/carousel";
 
-const imgSrc = (img: string | { src?: string }) =>
-  typeof img === "string" ? img : img.src;
+const customerPhotos = [customer1, customer2, customer3, customer4, customer5];
 
-const REVIEW_CARDS = [stack1, stack2, stack3];
+const REVIEW_CARDS = customerPhotos.map((photo, index) => ({
+  id: `customer-review-${index + 1}`,
+  img: photo.src,
+  width: photo.width,
+  height: photo.height,
+  alt: `Cherrybrush Jaipur customer nail art review ${index + 1}`,
+}));
 
 export default function CustomerReview() {
   return (
     <section className="py-20 px-6 bg-muted/50">
-      <div className="max-w-7xl mx-auto">
-        <div className="mb-8">
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
+      <div className="mx-auto">
+        <div className="mb-8 flex items-center justify-between">
+          <h2 className="font-bold text-gray-300 tracking-tighter uppercase leading-[0.88] whitespace-nowrap text-[clamp(1.5rem,7.2vw,6rem)] mask-b-from-35% mask-b-to-100%">
             Customer Reviews
           </h2>
-          <p className="text-base text-muted-foreground">
-            Client feedback and ratings for our nail art studio services and appointment booking in Jaipur, India.
-          </p>
+          <a
+            href="/book/customer-reviews"
+            aria-label="View all customer reviews"
+            className="shrink-0 inline-flex items-center justify-center rounded-full p-1.5 text-gray-600 transition-all duration-200 hover:translate-x-0.5 hover:-translate-y-0.5 hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="1em"
+              height="1em"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+              aria-hidden="true"
+              focusable="false"
+              className="w-6 h-6 sm:w-10 sm:h-10 md:w-14 md:h-14"
+            >
+              <title>Arrow Right Top</title>
+              <path d="M19 13V5h-8" />
+              <path strokeLinecap="round" d="M19 5l-1 1" />
+              <path d="M18 6L5 19" />
+            </svg>
+          </a>
         </div>
-        <div className="grid sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-8">
-          {REVIEW_CARDS.map((src, i) => (
-            <CardFlip
-              key={i}
-              front={
+
+        <Carousel opts={{ align: "start", dragFree: true }} className="w-full">
+          <CarouselContent className="-ml-4 sm:-ml-6 lg:-ml-8 pt-2 pb-12">
+            {REVIEW_CARDS.map((src) => (
+              <CarouselItem
+                key={src.id}
+                className="pl-4 sm:pl-6 lg:pl-8 basis-[46.5%] sm:basis-[31.7%] lg:basis-[24%]"
+              >
                 <img
-                  src={imgSrc(src)}
-                  alt={`Cherrybrush Jaipur customer nail review ${i + 1}`}
-                  className="w-full h-full object-cover"
+                  src={src.img}
+                  alt={src.alt}
                   loading="lazy"
                   draggable={false}
+                  className="w-full aspect-[9/10] rounded-2xl object-cover border border-gray-300 shadow-2xl select-none"
                 />
-              }
-              back={<div className="w-full h-full bg-white" />}
-              label={`Customer review ${i + 1}`}
-            />
-          ))}
-        </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+        </Carousel>
       </div>
     </section>
   );

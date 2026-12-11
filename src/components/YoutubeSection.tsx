@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  QueryClient,
-  QueryClientProvider,
-  useQuery,
-} from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { queryClient } from "../lib/queryClient.ts";
 import { cn } from "../../lib/utils";
 import ytchannel from "../assets/ytchannel.png";
 import { Skeleton } from "./ui/skeleton";
 
 const CHANNEL_ID = "UCS2J_l3OuZW9Uv-ZO8cOQSQ";
+
+const imgSrc = (img: string | { src?: string } | null | undefined) =>
+  typeof img === "string" ? img : (img?.src ?? "");
 
 // Official YouTube subscribe button. platform.js loads async and scans the DOM
 // only once, so we poll for gapi.ytsubscribe and render the button ourselves
@@ -26,16 +26,6 @@ function ensureGapi() {
 }
 
 const CHANNEL = "https://www.youtube.com/@cherrybrush/videos";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 1000 * 60 * 5,
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
 
 export interface Video {
   id: string;
@@ -249,7 +239,7 @@ function ChannelHeader({
     <div className="flex w-[300px] gap-4 items-start mb-8">
       <div className="w-[80px] h-[80px]">
         <img
-          src={channelThumbnail ?? ytchannel}
+          src={imgSrc(channelThumbnail) || imgSrc(ytchannel)}
           alt="Cherry Brush"
           className="size-full object-cover rounded-full border border-zinc-200 dark:border-zinc-800 shadow-lg"
           loading="lazy"
@@ -290,22 +280,9 @@ function ClientSkeleton() {
 }
 
 function YoutubeClient() {
-  const controller = useRef<AbortController | null>(null);
-  if (!controller.current) {
-    controller.current = new AbortController();
-  }
-
-  // Abort the in-flight request on unmount.
-  useEffect(() => {
-    return () => {
-      controller.current?.abort();
-      controller.current = null;
-    };
-  }, []);
-
   const { data, isLoading } = useQuery<ApiResponse>({
     queryKey: ["videos"],
-    queryFn: () => fetchVideos({ signal: controller.current?.signal }),
+    queryFn: ({ signal }) => fetchVideos({ signal }),
   });
 
   // Only render the carousel once there's data in the cache.
@@ -350,8 +327,8 @@ export default function YoutubeSection() {
       <section className="py-20 px-6 bg-muted/50">
         <div className="max-w-7xl mx-auto">
           <div className="mb-12">
-            <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
-              YouTube
+            <h2 className="text-3xl md:text-5xl uppercase font-bold text-foreground mb-4">
+              youtube
             </h2>
             <p className="text-md text-muted-foreground">
               Watch our behind the scenes and packing video with some daily
@@ -360,7 +337,7 @@ export default function YoutubeSection() {
           </div>
           <div className="flex flex-col items-center gap-6 text-center">
             <img
-              src={ytchannel}
+              src={imgSrc(ytchannel)}
               alt="Cherry Brush YouTube channel"
               className="w-full max-w-2xl rounded-2xl object-cover shadow-lg"
             />

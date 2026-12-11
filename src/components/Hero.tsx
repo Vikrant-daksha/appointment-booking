@@ -3,6 +3,7 @@ import logo from "../assets/logo.jpeg";
 import hero1 from "../assets/hero1.jpg";
 import hero2 from "../assets/hero2.jpg";
 import { Button } from "./ui/Button";
+import { navigateTo } from "../lib/navigation.ts";
 
 const imgSrc = (img: string | { src?: string }) =>
   typeof img === "string" ? img : img.src;
@@ -57,7 +58,7 @@ export default function Hero() {
 
           <Button
             className="w-full py-6 text-xl sm:text-2xl sm:py-7 sm:px-10 sm:w-90"
-            onClick={() => (window.location.href = "/book")}
+            onClick={() => navigateTo("/book")}
           >
             Book Appointment
           </Button>

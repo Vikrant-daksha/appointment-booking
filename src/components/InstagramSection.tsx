@@ -13,12 +13,15 @@ export default function InstagramSection() {
       }}
     >
       <div className="max-w-7xl mx-auto">
+        <h1 className="font-bold text-gray-300 tracking-tighter uppercase leading-[0.88] whitespace-nowrap text-[clamp(3.8rem,7.8vw,6rem)] mask-b-from-35% mask-b-to-100%">
+          our social handles
+        </h1>
         <div className="mb-12">
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4">
+          <h2 className="text-3xl md:text-5xl uppercase mt-8 font-bold text-foreground mb-4">
             Instagram
           </h2>
           <p className="text-md text-muted-foreground">
-            follow my business page
+            Follow my page for latest designs and offers
           </p>
         </div>
 
@@ -36,7 +39,7 @@ export default function InstagramSection() {
                   src={imgSrc(logo)}
                   alt="Cherry Brush profile"
                   className="w-32 h-32 rounded-full border-2 border-white bg-zinc-200 dark:bg-zinc-800 object-cover shadow-lg"
-                loading="lazy"
+                  loading="lazy"
                 />
               </div>
               <div className="flex-1 min-w-0">

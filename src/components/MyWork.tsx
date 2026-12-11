@@ -110,19 +110,17 @@ const CARDS = [
 
 export default function MyWork() {
   return (
-    <section className="py-20 px-6 bg-background overflow-hidden">
-      <div className="max-w-7xl mx-auto">
+    <section className="py-20 bg-background overflow-hidden bg-surface p-6 sm:px-8">
+      <div className="mx-auto">
         <div className=" mb-8">
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-2">
-            Nail Art
+          <h2 className="font-bold text-gray-300 tracking-tighter uppercase leading-[0.88] whitespace-nowrap text-[clamp(3.8rem,7.8vw,6rem)] mask-b-from-35% mask-b-to-100%">
+            our catalog
           </h2>
-          <p className="text-md text-muted-foreground">
-            some of my recent works
-          </p>
         </div>
         <CardStack
           cards={CARDS}
           accent="#E2B4BD"
+          className="-mt-8 sm:mt-0"
           actionLabel="DM on Instagram"
         />
       </div>

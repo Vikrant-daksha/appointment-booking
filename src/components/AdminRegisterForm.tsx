@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { QueryClient } from "@tanstack/react-query";
+import { queryClient } from "../lib/queryClient.ts";
 import { z } from "zod";
 import { useAdminRegister } from "../hooks/useAdminAuth.ts";
 import { AdminRegisterSchema } from "../types/booking.ts";
@@ -166,7 +166,6 @@ function RegisterFormInner() {
 }
 
 export function AdminRegisterForm() {
-  const [queryClient] = useState(() => new QueryClient());
   return (
     <QueryClientProvider client={queryClient}>
       <RegisterFormInner />
