@@ -1,10 +1,10 @@
 import CardStack from "./kokonutui/card-stack";
-import stack1 from "../assets/stack1.jpg";
-import stack2 from "../assets/stack 2.jpg";
-import stack3 from "../assets/stack 3.jpg";
-import stack4 from "../assets/stack 4.jpg";
-import stack5 from "../assets/stack 5.jpg";
-import stack6 from "../assets/stack 6.jpg";
+import stack1 from "../assets/customers/customer1.jpeg";
+import stack2 from "../assets/customers/customer2.jpeg";
+import stack3 from "../assets/customers/customer3.jpeg";
+import stack4 from "../assets/customers/customer4.jpeg";
+import stack5 from "../assets/customers/customer5.jpeg";
+import stack6 from "../assets/customers/customer8.jpeg";
 
 const imgSrc = (img: string | { src?: string }) =>
   typeof img === "string" ? img : img.src;
@@ -12,8 +12,8 @@ const imgSrc = (img: string | { src?: string }) =>
 const CARDS = [
   {
     id: "work-1",
-    title: "Work 01",
-    subtitle: "Project",
+    title: "Gold Blush Tips",
+    subtitle: "Customs",
     art: (
       <img
         src={imgSrc(stack1)}
@@ -23,13 +23,23 @@ const CARDS = [
         draggable={false}
       />
     ),
+    price: "₹1500",
     description: "",
-    specs: [],
+    specs: [
+      {
+        label: "Finish",
+        value: "Gelx Extensions",
+      },
+      {
+        label: "Product",
+        value: "Custom",
+      },
+    ],
   },
   {
     id: "work-2",
-    title: "Work 02",
-    subtitle: "Project",
+    title: "Spotted Star",
+    subtitle: "Customs",
     art: (
       <img
         src={imgSrc(stack2)}
@@ -39,13 +49,23 @@ const CARDS = [
         draggable={false}
       />
     ),
+    price: "₹1000",
     description: "",
-    specs: [],
+    specs: [
+      {
+        label: "Finish",
+        value: "Gel Polish",
+      },
+      {
+        label: "Product",
+        value: "Custom",
+      },
+    ],
   },
   {
     id: "work-3",
-    title: "Work 03",
-    subtitle: "Project",
+    title: "Shine Swirl",
+    subtitle: "Customs",
     art: (
       <img
         src={imgSrc(stack3)}
@@ -55,13 +75,23 @@ const CARDS = [
         draggable={false}
       />
     ),
+    price: "₹1100",
     description: "",
-    specs: [],
+    specs: [
+      {
+        label: "Finish",
+        value: "Gelx Extensions",
+      },
+      {
+        label: "Product",
+        value: "Custom",
+      },
+    ],
   },
   {
     id: "work-4",
-    title: "Work 04",
-    subtitle: "Project",
+    title: "Soft Fangs",
+    subtitle: "Customs",
     art: (
       <img
         src={imgSrc(stack4)}
@@ -71,13 +101,23 @@ const CARDS = [
         draggable={false}
       />
     ),
+    price: "₹920",
     description: "",
-    specs: [],
+    specs: [
+      {
+        label: "Finish",
+        value: "Gelx Extensions",
+      },
+      {
+        label: "Product",
+        value: "Custom",
+      },
+    ],
   },
   {
     id: "work-5",
-    title: "Work 05",
-    subtitle: "Project",
+    title: "Golden Glaze",
+    subtitle: "Customs",
     art: (
       <img
         src={imgSrc(stack5)}
@@ -87,24 +127,44 @@ const CARDS = [
         draggable={false}
       />
     ),
+    price: "₹1000",
     description: "",
-    specs: [],
+    specs: [
+      {
+        label: "Finish",
+        value: "Gel Polish",
+      },
+      {
+        label: "Product",
+        value: "Custom",
+      },
+    ],
   },
   {
     id: "work-6",
-    title: "Work 06",
-    subtitle: "Project",
+    title: "Arora Black",
+    subtitle: "Customs",
     art: (
       <img
         src={imgSrc(stack6)}
         alt="Work 06"
         className="size-full object-cover"
         loading="lazy"
-        draggable={false}
+        // draggable={false}
       />
     ),
+    price: "₹800",
     description: "",
-    specs: [],
+    specs: [
+      {
+        label: "Finish",
+        value: "Gel Polish",
+      },
+      {
+        label: "Product",
+        value: "Custom",
+      },
+    ],
   },
 ];
 
@@ -114,7 +174,7 @@ export default function MyWork() {
       <div className="mx-auto">
         <div className=" mb-8">
           <h2 className="font-bold text-gray-300 tracking-tighter uppercase leading-[0.88] whitespace-nowrap text-[clamp(3.8rem,7.8vw,6rem)] mask-b-from-35% mask-b-to-100%">
-            our catalog
+            our work
           </h2>
         </div>
         <CardStack

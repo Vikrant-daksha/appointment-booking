@@ -867,7 +867,7 @@ function DeckDetails({
           <p className="mt-2 text-md text-zinc-600 leading-relaxed dark:text-zinc-300">
             {card.description}
           </p>
-          <dl className="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-800">
+          <dl className="mt-3 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-zinc-200 bg-zinc-200 dark:border-zinc-800 dark:bg-zinc-800">
             {card.specs.map((spec) => (
               <div
                 className="min-w-0 bg-white px-2.5 py-2 dark:bg-zinc-900"

@@ -365,7 +365,6 @@ function StudioOverviewContent({
                 </div>
               ))}
             </div>
-            <MyWork />
           </section>
         ) : categoryTiles.length > 0 ? (
           <section className="bg-surface p-6 sm:px-8 sm:py-14">
@@ -434,7 +433,7 @@ function StudioOverviewContent({
             </div>
           </section>
         ) : (
-          <MyWork />
+          <></>
         )}
         <MyWork />
         <CustomerReview />

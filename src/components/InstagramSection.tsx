@@ -13,7 +13,7 @@ export default function InstagramSection() {
       }}
     >
       <div className="max-w-7xl mx-auto">
-        <h1 className="font-bold text-gray-300 tracking-tighter uppercase leading-[0.88] whitespace-nowrap text-[clamp(3.8rem,7.8vw,6rem)] mask-b-from-35% mask-b-to-100%">
+        <h1 className="font-bold text-gray-300 tracking-tighter uppercase leading-[0.88] whitespace-nowrap text-[clamp(1.2rem,7.8vw,6rem)] mask-b-from-35% mask-b-to-100%">
           our social handles
         </h1>
         <div className="mb-12">

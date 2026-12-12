@@ -364,7 +364,7 @@ export function FeatureSelectionModal({
             }`}
           >
             <Plus className="w-4 h-4" />
-            <span>Add to Cart • ₹{totalPrice}</span>
+            <span>Add to Cart</span>
           </button>
         </div>
       </div>

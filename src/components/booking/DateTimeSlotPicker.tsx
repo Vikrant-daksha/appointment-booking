@@ -8,10 +8,7 @@ import {
   useCreateBooking,
 } from "../../hooks/useBookingData.ts";
 import { CartProvider, useCart } from "../../context/CartContext.tsx";
-import type {
-  PublicShop,
-  BookingCreateRequest,
-} from "../../types/booking.ts";
+import type { PublicShop, BookingCreateRequest } from "../../types/booking.ts";
 import {
   AlertCircle,
   ArrowLeft,
@@ -29,6 +26,7 @@ import {
   Verified,
 } from "lucide-react";
 import { Calendar } from "../ui/calendar.tsx";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover.tsx";
 // @ts-ignore - SlideCommit is a React JSX component from reactbits
 import SlideCommit from "../SlideCommit.jsx";
 
@@ -493,38 +491,56 @@ function DateTimeSlotPickerContent({
                     <label className="text-xs text-[#71717A] uppercase tracking-widest font-medium">
                       Selected Date
                     </label>
-                    <div
-                      onClick={() => setIsCalendarOpen(!isCalendarOpen)}
-                      className="relative flex items-center justify-between p-4 rounded-DEFAULT bg-[#F4F4F5] hover:bg-[#eaeaea] border border-[#E4E4E7] transition-colors cursor-pointer"
+                    <Popover
+                      open={isCalendarOpen}
+                      onOpenChange={setIsCalendarOpen}
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#E4E4E7] text-[#333333] flex items-center justify-center shrink-0">
-                          <CalendarCheck className="w-5 h-5" />
+                      <PopoverTrigger
+                        type="button"
+                        className="relative flex w-full items-center justify-between p-4 rounded-DEFAULT bg-[#F4F4F5] hover:bg-[#eaeaea] border border-[#E4E4E7] text-left transition-colors cursor-pointer"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-[#E4E4E7] text-[#333333] flex items-center justify-center shrink-0">
+                            <CalendarCheck className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <span className="text-sm sm:text-base text-[#18181B] font-semibold block">
+                              {selectedDateFormatted}
+                            </span>
+                            <span className="text-xs text-[#71717A]">
+                              Operating Hours: {scheduleText}
+                            </span>
+                          </div>
                         </div>
-                        <div>
-                          <span className="text-sm sm:text-base text-[#18181B] font-semibold block">
-                            {selectedDateFormatted}
-                          </span>
-                          <span className="text-xs text-[#71717A]">
-                            Operating Hours: {scheduleText}
-                          </span>
+                        <div className="flex items-center gap-2">
+                          <ChevronDown
+                            className={`w-5 h-5 text-[#71717A] transition-transform duration-200 ${
+                              isCalendarOpen ? "rotate-180" : ""
+                            }`}
+                          />
                         </div>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <ChevronDown
-                          className={`w-5 h-5 text-[#71717A] transition-transform duration-200 ${
-                            isCalendarOpen ? "rotate-180" : ""
-                          }`}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Integrated Calendar from src/components/ui/calendar.tsx */}
-                    {isCalendarOpen && (
-                      <div className="mt-2 p-3 bg-[#FFFFFF] border border-[#E4E4E7] rounded-DEFAULT shadow-sm flex justify-center animate-in fade-in duration-150">
+                      </PopoverTrigger>
+                      <PopoverContent
+                        side="bottom"
+                        align="end"
+                        sideOffset={4}
+                        collisionAvoidance={{
+                          side: "none",
+                          align: "shift",
+                          fallbackAxisSide: "none",
+                        }}
+                        collisionPadding={{
+                          left: 16,
+                          right: 16,
+                          top: 8,
+                          bottom: 8,
+                        }}
+                        className="w-auto max-w-[calc(100vw-2rem)] p-0 bg-[#FFFFFF] border-[#E4E4E7] rounded-DEFAULT shadow-xl"
+                      >
                         <Calendar
                           mode="single"
                           selected={selectedDateObj}
+                          defaultMonth={selectedDateObj}
                           onSelect={(date) => {
                             if (date) {
                               setSelectedIsoDate(formatIsoDate(date));
@@ -536,10 +552,10 @@ function DateTimeSlotPickerContent({
                             today.setHours(0, 0, 0, 0);
                             return date < today;
                           }}
-                          className="rounded-DEFAULT border border-[#E4E4E7] p-2 bg-[#FFFFFF]"
+                          className="px-4 py-3"
                         />
-                      </div>
-                    )}
+                      </PopoverContent>
+                    </Popover>
                   </div>
                 </div>
 
@@ -762,10 +778,7 @@ function DateTimeSlotPickerContent({
                   {/* Customer Information */}
                   <div className="flex flex-col gap-3 pt-3 border-t border-[#E4E4E7]">
                     <div>
-                      <span className="text-xs uppercase tracking-wider text-[#71717A] font-medium">
-                        Your Details
-                      </span>
-                      <h3 className="text-base text-[#18181B] mt-0.5">
+                      <h3 className="text-base text-[#18181B] mt-0.5 uppercase">
                         Contact Information
                       </h3>
                     </div>

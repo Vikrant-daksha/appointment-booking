@@ -1,8 +1,8 @@
-import customer1 from "../assets/customers/customer1.jpeg";
-import customer2 from "../assets/customers/customer2.jpeg";
-import customer3 from "../assets/customers/customer3.jpeg";
-import customer4 from "../assets/customers/customer4.jpeg";
-import customer5 from "../assets/customers/customer5.jpeg";
+import customer1 from "../assets/customers/customer8.jpeg";
+import customer2 from "../assets/customers/customer9.jpeg";
+import customer3 from "../assets/customers/customer10.jpeg";
+import customer4 from "../assets/customers/customer11.jpeg";
+import customer5 from "../assets/customers/customer12.jpeg";
 import { Carousel, CarouselContent, CarouselItem } from "./ui/carousel";
 
 const customerPhotos = [customer1, customer2, customer3, customer4, customer5];

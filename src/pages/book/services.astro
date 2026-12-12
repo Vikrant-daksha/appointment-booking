@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import ServicesAndTreatments from '../../components/booking/ServicesAndTreatments.tsx';
+import ServicesAndTreatments, { BookingDrawer } from '../../components/booking/ServicesAndTreatments.tsx';
 ---
 
 <Layout
@@ -9,4 +9,5 @@ import ServicesAndTreatments from '../../components/booking/ServicesAndTreatment
   keywords="services we provide, nail art studio in jaipur, appointment booking for nails in jaipur, nail extensions jaipur, nail salon jaipur"
 >
   <ServicesAndTreatments client:load />
+  <BookingDrawer client:load />
 </Layout>
